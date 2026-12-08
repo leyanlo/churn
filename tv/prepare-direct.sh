@@ -10,4 +10,4 @@ if [[ ! -d $src/.git ]]; then
 fi
 test "$(git -C "$src" rev-parse HEAD)" = "$rev"
 git -C "$src" diff --exit-code --quiet HEAD -- airport.key
-xcodegen generate --spec direct.yml
+xcodegen generate

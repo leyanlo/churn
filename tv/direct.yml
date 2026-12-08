@@ -1,7 +1,7 @@
-name: ChurnDirect
+name: Churn
 include: [tv-base.yml]
 targets:
-  ChurnDirect:
+  Churn:
     templates: [Visualizer]
     sources:
       - Direct
@@ -10,14 +10,16 @@ targets:
     info:
       path: .build/Direct-Info.plist
       properties:
-        CFBundleDisplayName: Churn Direct
-        NSLocalNetworkUsageDescription: Churn Direct receives music from your phone over the local network.
+        CFBundleDisplayName: Churn
+        NSLocalNetworkUsageDescription: Churn receives music from your phone over the local network.
         NSBonjourServices: ["_raop._tcp"]
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UILaunchScreen: {}
     settings:
       base:
+        # Keep the installed standalone app’s identity and saved preferences.
+        CURRENT_PROJECT_VERSION: 2
         PRODUCT_BUNDLE_IDENTIFIER: com.leyanlo.churn.direct
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIRECT"
         SWIFT_OBJC_BRIDGING_HEADER: Direct/Direct.h

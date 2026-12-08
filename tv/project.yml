@@ -1,13 +1,2 @@
-name: Churn
-include: [tv-base.yml]
-targets:
-  Churn:
-    templates: [Visualizer]
-    sources:
-      - path: .build/Bridge.plist
-        buildPhase: resources
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.leyanlo.churn.tv
-        INFOPLIST_KEY_NSLocalNetworkUsageDescription: Churn connects to your home server to play and visualize AirPlay audio.
-        INFOPLIST_KEY_CFBundleDisplayName: Churn
+# Standalone app. Generate the legacy server client separately with --spec bridge.yml.
+include: [direct.yml]

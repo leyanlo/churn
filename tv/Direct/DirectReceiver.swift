@@ -33,7 +33,7 @@ final class DirectReceiver {
         let fields = ["txtvers":"1", "ch":"2", "cn":"0,1", "et":"0,1", "sv":"false",
                       "da":"true", "sr":"44100", "ss":"16", "pw":"false", "vn":"3",
                       "tp":"UDP", "md":"0,1,2", "vs":"105.1", "sm":"false", "ek":"1"]
-        server.service = NWListener.Service(name: id + "@Churn Direct", type: "_raop._tcp",
+        server.service = NWListener.Service(name: id + "@Churn", type: "_raop._tcp",
                                             txtRecord: NWTXTRecord(fields))
         server.serviceRegistrationUpdateHandler = { [weak self, weak server] update in
             guard let self, let server, self.listener === server else { return }

@@ -193,10 +193,11 @@ final class Screen: UIViewController, GLKViewDelegate {
         shade.isHidden = playing
         UIApplication.shared.isIdleTimerDisabled = playing
         #if DIRECT
-        status.text = connected ? "Choose Churn Direct in AirPlay on your iPhone" : "Starting AirPlay receiver…"
+        let waiting = "Starting AirPlay receiver…"
         #else
-        status.text = connected ? "Choose Churn in AirPlay on your iPhone" : "Connecting to your media server…"
+        let waiting = "Connecting to your media server…"
         #endif
+        status.text = connected ? "Choose Churn in AirPlay on your iPhone" : waiting
         detail.text = nil
     }
 

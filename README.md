@@ -6,7 +6,7 @@ Churn is a standalone interface and integration project. Butterchurn provides th
 
 ## Apple TV
 
-The [native tvOS prototype](tv/README.md) can receive music directly from an iPhone and visualize it with projectM on Apple TV. The standalone development build runs without a home server. The original Linux bridge is still available for private builds. See the [distribution notes](tv/README.md#build-churn-direct-without-a-server) before sharing a build.
+The [native tvOS prototype](tv/README.md) can receive music directly from an iPhone and visualize it with projectM on Apple TV. The standalone development build runs without a home server. The original Linux bridge is still available for private builds. See the [distribution notes](tv/README.md#standalone-release-notes) before sharing a build.
 
 ## What Churn adds
 
