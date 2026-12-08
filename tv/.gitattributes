@@ -1,0 +1,2 @@
+# Preserve upstream line endings and the single-space context lines in the diff.
+projectm.patch -text whitespace=-blank-at-eol

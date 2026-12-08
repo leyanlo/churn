@@ -1,0 +1,91 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8785806..9414493 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -164,21 +164,7 @@ else()
+ 
+     if(ENABLE_GLES)
+         message(STATUS "Building for OpenGL Embedded Profile")
+-        if(NOT CMAKE_SYSTEM_NAME STREQUAL Linux
+-                AND NOT CMAKE_SYSTEM_NAME STREQUAL Android)
+-            message(FATAL_ERROR "OpenGL ES 3 support is currently only available for Linux platforms. You're building for ${CMAKE_SYSTEM_NAME}.")
+-        endif()
+-
+-        if (CMAKE_VERSION VERSION_LESS_EQUAL "3.26" OR CMAKE_SYSTEM_NAME STREQUAL Android)
+-            # We use a local find script for OpenGL::GLES3 until the proposed changes are merged upstream.
+-            list(APPEND CMAKE_MODULE_PATH "${PROJECTM_SOURCE_DIR}/cmake/gles")
+-        endif()
+-        find_package(OpenGL REQUIRED COMPONENTS GLES3)
+-        if(NOT TARGET OpenGL::GLES3)
+-            message(FATAL_ERROR "No suitable GLES3 library was found.")
+-        endif()
+-
+-        set(PROJECTM_OPENGL_LIBRARIES OpenGL::GLES3)
++        find_library(PROJECTM_OPENGL_LIBRARIES OpenGLES REQUIRED)
+         set(USE_GLES ON)
+     else()
+         message(STATUS "Building for OpenGL Core Profile")
+diff --git a/src/libprojectM/ProjectM.cpp b/src/libprojectM/ProjectM.cpp
+index 88fa014..266da0b 100644
+--- a/src/libprojectM/ProjectM.cpp
++++ b/src/libprojectM/ProjectM.cpp
+@@ -92,6 +92,10 @@ void ProjectM::ResetTextures()
+ 
+ void ProjectM::RenderFrame()
+ {
++    // GLKView supplies a nonzero drawable framebuffer on tvOS.
++    GLint target = 0;
++    glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
++
+     // Don't render if window area is zero.
+     if (m_windowWidth == 0 || m_windowHeight == 0)
+     {
+@@ -166,18 +170,9 @@ void ProjectM::RenderFrame()
+     // ToDo: Call the to-be-implemented render method in Renderer
+     m_activePreset->RenderFrame(audioData, renderContext);
+ 
+-    // ToDo: Allow external apps to provide a custom target framebuffer.
+-    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
++    glBindFramebuffer(GL_DRAW_FRAMEBUFFER, target);
+     glViewport(0, 0, renderContext.viewportSizeX, renderContext.viewportSizeY);
+ 
+-#ifdef USE_GLES
+-    // On WebGL2 / Chrome ANGLE, the default framebuffer's draw buffer must
+-    // be explicitly set to GL_BACK after preset rendering, which may leave
+-    // per-FBO draw buffer state that leaks into FBO 0 on some drivers.
+-    GLenum backBuf = GL_BACK;
+-    glDrawBuffers(1, &backBuf);
+-#endif
+-
+     if (m_transition != nullptr && m_transitioningPreset != nullptr)
+     {
+         m_transition->Draw(*m_activePreset, *m_transitioningPreset, renderContext, audioData);
+diff --git a/src/libprojectM/projectM-opengl.h b/src/libprojectM/projectM-opengl.h
+index 8a605ca..2370320 100644
+--- a/src/libprojectM/projectM-opengl.h
++++ b/src/libprojectM/projectM-opengl.h
+@@ -10,7 +10,10 @@
+ // Unlock FPS for rendering benchmarks, it disables Vblank/Vsync and prints drawn frame count within a 5s test run
+ #define UNLOCK_FPS 0
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && defined(USE_GLES)
++# include <OpenGLES/ES3/gl.h>
++# include <OpenGLES/ES3/glext.h>
++#elif defined(__APPLE__)
+ # include <OpenGL/gl3.h>
+ # include <OpenGL/gl3ext.h>
+ #elif defined(EYETUNE_WINRT)
+diff --git a/vendor/SOIL2/CMakeLists.txt b/vendor/SOIL2/CMakeLists.txt
+index f9ccc85..300c62f 100644
+--- a/vendor/SOIL2/CMakeLists.txt
++++ b/vendor/SOIL2/CMakeLists.txt
+@@ -33,7 +33,7 @@ target_link_libraries(SOIL2
+         ${PROJECTM_OPENGL_LIBRARIES}
+         )
+ 
+-if(USE_GLES)
++if(USE_GLES AND NOT APPLE)
+     target_compile_definitions(SOIL2
+             PRIVATE
+             SOIL_GLES3

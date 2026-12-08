@@ -4,6 +4,10 @@ An unofficial browser visualizer powered by [Butterchurn](https://github.com/jbe
 
 Churn is a standalone interface and integration project. Butterchurn provides the WebGL rendering engine, and `butterchurn-presets` provides the converted presets and their artist credits. Churn does not implement the MilkDrop renderer, create the bundled preset artwork, or port MilkDrop3's native code.
 
+## Apple TV
+
+The [native tvOS prototype](tv/README.md) pairs with a private AirPlay receiver on a Linux media server. It uses projectM to render MilkDrop presets and runs independently of the web app.
+
 ## What Churn adds
 
 - A responsive source and preset interface around Butterchurn

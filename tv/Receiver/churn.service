@@ -1,0 +1,16 @@
+[Unit]
+Description=Churn AirPlay bridge
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/.local/share/churn
+EnvironmentFile=%h/.local/share/churn/network
+ExecStart=/usr/bin/python3 receiver.py
+ExecStopPost=-/usr/bin/docker stop -t 2 churn-airplay
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
