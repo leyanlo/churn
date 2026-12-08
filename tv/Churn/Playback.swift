@@ -31,6 +31,11 @@ final class Playback {
         }
     }
 
+    // The phone reports -30...0 dB and a separate mute value (-144).
+    func setVolume(_ db: Float) {
+        player.volume = db < -30 ? 0 : pow(10, min(0, db) * 1.2 / 20)
+    }
+
     func stop() {
         player.stop()
         engine.stop()

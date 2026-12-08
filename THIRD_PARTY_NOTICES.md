@@ -9,6 +9,11 @@ Churn is an unofficial interface powered by third-party rendering software and p
 - [Butterchurn Presets](https://github.com/jberg/butterchurn-presets) contains converted classic MilkDrop presets maintained by Jordan Berg and contributors. Individual preset names retain their original artist credits.
 - [MilkDrop3](https://github.com/milkdrop2077/MilkDrop3), developed by milkdrop2077 and based on BeatDrop by Maxim Volskiy, inspired the original experiment. MilkDrop3 code and MilkDrop3-only presets are not included in Churn.
 
+## Native Apple TV prototype
+
+- The tvOS builds use [projectM 4.1.8](https://github.com/projectM-visualizer/projectm/tree/v4.1.8) under its [LGPL terms](https://github.com/projectM-visualizer/projectm/blob/v4.1.8/LICENSE.txt). The local changes are in [tv/projectm.patch](tv/projectm.patch).
+- The standalone development build references the Classic receiver resource from [Shairplay](https://github.com/juhovh/shairplay/tree/096b61ad14c90169f438e690d096e3fcf87e504e). The resource is outside this repository. Shairplay's [license list](https://github.com/juhovh/shairplay/blob/096b61ad14c90169f438e690d096e3fcf87e504e/LICENSE) does not specify redistribution rights for that file. Keep this build private pending review.
+
 ## Butterchurn
 
 MIT License

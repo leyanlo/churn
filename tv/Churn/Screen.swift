@@ -29,7 +29,11 @@ final class Scene: UIResponder, UIWindowSceneDelegate {
 }
 
 final class Screen: UIViewController, GLKViewDelegate {
+    #if DIRECT
+    private let bridge = DirectReceiver()
+    #else
     private let bridge = Bridge()
+    #endif
     private var link: CADisplayLink?
     private var renderer: OpaquePointer?
     private var canvas: GLKView!
@@ -153,7 +157,7 @@ final class Screen: UIViewController, GLKViewDelegate {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback)
             try session.setActive(true)
-            bridge.start(try Pairing.load())
+            try bridge.start()
         } catch { retry() }
     }
 
@@ -163,7 +167,11 @@ final class Screen: UIViewController, GLKViewDelegate {
         nowPlaying.clear()
         playing = false
         showStatus()
+        #if DIRECT
+        detail.text = "Check local network access in Settings."
+        #else
         detail.text = "Check the media server and local network access."
+        #endif
         reconnect?.invalidate()
         reconnect = .scheduledTimer(withTimeInterval: 4, repeats: false) { [weak self] _ in self?.connect() }
     }
@@ -184,7 +192,11 @@ final class Screen: UIViewController, GLKViewDelegate {
         panel.isHidden = playing
         shade.isHidden = playing
         UIApplication.shared.isIdleTimerDisabled = playing
+        #if DIRECT
+        status.text = connected ? "Choose Churn Direct in AirPlay on your iPhone" : "Starting AirPlay receiver…"
+        #else
         status.text = connected ? "Choose Churn in AirPlay on your iPhone" : "Connecting to your media server…"
+        #endif
         detail.text = nil
     }
 

@@ -10,6 +10,7 @@ struct Track: Decodable, Equatable {
     let duration: Double?
 }
 
+#if !DIRECT
 struct Pairing: Decodable {
     let host: String
     let fingerprint: Data
@@ -59,7 +60,8 @@ final class Bridge {
         }
     }
 
-    func start(_ pairing: Pairing) {
+    func start() throws {
+        let pairing = try Pairing.load()
         stop()
         queue.async { self.connect(pairing) }
     }
@@ -180,3 +182,4 @@ final class Bridge {
         }
     }
 }
+#endif

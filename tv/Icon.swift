@@ -3,6 +3,44 @@ import AppKit
 
 let root = URL(fileURLWithPath: ".build/Assets.xcassets")
 let brand = root.appendingPathComponent("Churn.brandassets")
+let rgb = CGColorSpace(name: CGColorSpace.sRGB)!
+
+func color(_ hex: Int) -> CGColor {
+    let components = [16, 8, 0].map { CGFloat((hex >> $0) & 255) / 255 }
+    return CGColor(colorSpace: rgb, components: components + [1])!
+}
+
+func drawBackground(_ ctx: CGContext) {
+    let colors = [0x241341, 0x150a25, 0x0f0616].map(color)
+    let gradient = CGGradient(colorsSpace: rgb, colors: colors as CFArray, locations: nil)!
+    ctx.drawLinearGradient(gradient, start: CGPoint(x: -120, y: 120), end: CGPoint(x: 110, y: -120),
+                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+}
+
+// Keep the arcs on one parallax plane so the gaps stay open when the tile tilts.
+// Stagger the tips to suggest a sound wave unfurling from the center of the C.
+func drawEcho(_ ctx: CGContext) {
+    let palette = [(0x8815f8, 0xff2172), (0xcf13c1, 0xff4327), (0xff2067, 0xff7908),
+                   (0xff501f, 0xffaf18), (0xffad27, 0xffeda2)]
+    ctx.setLineCap(.round)
+    ctx.setLineWidth(12)
+    for (index, pair) in palette.enumerated() {
+        let ring = CGFloat(index)
+        let radius = 85 - 15 * ring
+        let phase = 0.135 * ring
+        let colors = [color(pair.0), color(pair.1)]
+        let gradient = CGGradient(colorsSpace: rgb, colors: colors as CFArray, locations: nil)!
+        ctx.saveGState()
+        ctx.addArc(center: CGPoint(x: 7 + ring, y: 0), radius: radius,
+                   startAngle: 0.37 + phase, endAngle: 5.39 + phase, clockwise: false)
+        ctx.replacePathWithStrokedPath()
+        ctx.clip()
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: -0.6 * radius, y: -radius),
+                               end: CGPoint(x: 0.55 * radius, y: radius),
+                               options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+        ctx.restoreGState()
+    }
+}
 
 func catalog(_ folder: URL, _ fields: [String: Any] = [:]) throws {
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -16,33 +54,13 @@ func paint(_ folder: URL, _ w: Int, _ h: Int, _ scales: [Int], _ part: String) t
     for scale in scales {
         let opaque = part == "Back" || part == "Shelf"
         let ctx = CGContext(data: nil, width: w * scale, height: h * scale, bitsPerComponent: 8, bytesPerRow: 0,
-                            space: CGColorSpaceCreateDeviceRGB(),
+                            space: rgb,
                             bitmapInfo: (opaque ? CGImageAlphaInfo.noneSkipLast : .premultipliedLast).rawValue)!
         ctx.translateBy(x: CGFloat(w * scale) / 2, y: CGFloat(h * scale) / 2)
         let unit = CGFloat(h * scale) / 240
         ctx.scaleBy(x: unit, y: unit)
-        if opaque {
-            let colors = [CGColor(red:0.12, green:0.08, blue:0.33, alpha:1),
-                          CGColor(red:0.01, green:0.025, blue:0.09, alpha:1)]
-            let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations:nil)!
-            ctx.drawRadialGradient(gradient, startCenter:.zero, startRadius:0, endCenter:.zero, endRadius:200,
-                                   options:.drawsAfterEndLocation)
-        }
-        if part != "Back" {
-            ctx.setLineCap(.round)
-            for i in 0...42 {
-                let k = Double(i)/42
-                ctx.setStrokeColor(red:0.22+0.68*k, green:0.99-0.72*k, blue:0.94, alpha:0.94)
-                ctx.setLineWidth(1.8)
-                for j in 0...320 {
-                    let a = Double(j) * .pi/160
-                    let r = 67 + 21 * sin(3*a+3.9*k) + 11 * cos(5*a-5*k)
-                    let p = CGPoint(x: 1.36*r*cos(a) + 16*sin(6*k), y: 0.96*r*sin(a))
-                    if j == 0 { ctx.move(to:p) } else { ctx.addLine(to:p) }
-                }
-                ctx.strokePath()
-            }
-        }
+        if opaque { drawBackground(ctx) }
+        if part != "Back" { drawEcho(ctx) }
         let png = NSBitmapImageRep(cgImage:ctx.makeImage()!).representation(using:.png, properties:[:])!
         try png.write(to:folder.appendingPathComponent("\(scale).png"))
     }
