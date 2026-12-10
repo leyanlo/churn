@@ -1,0 +1,20 @@
+Churn for Apple TV
+
+This app includes a modified build of projectM, licensed under the GNU Lesser
+General Public License, version 2.1 or later. The tvOS changes select Apple's
+OpenGL ES implementation and restore the drawable framebuffer for compositing.
+
+Renderer source
+https://github.com/projectM-visualizer/projectm/tree/v4.1.8
+
+Churn source, renderer patch and build instructions
+https://github.com/leyanlo/churn/tree/main/tv
+
+SOIL2 by Martin Lucas Golini and Jonathan Dummer and the bundled stb image
+libraries by Sean Barrett are public domain. The PowerVR decompression code
+credits Imagination Technologies Limited. ETC1 utilities are licensed under
+the Apache License, Version 2.0.
+
+This private development build uses a Classic audio receiver resource from
+Shairplay. The licenses below cover the rendering dependencies.
+https://github.com/juhovh/shairplay/tree/096b61ad14c90169f438e690d096e3fcf87e504e

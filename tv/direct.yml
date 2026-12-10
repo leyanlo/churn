@@ -5,6 +5,10 @@ targets:
     templates: [Visualizer]
     sources:
       - Direct
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: .build/ThirdPartyNotices.txt
+        buildPhase: resources
       - path: .build/shairplay/airport.key
         buildPhase: resources
     info:
@@ -19,7 +23,7 @@ targets:
     settings:
       base:
         # Keep the installed standalone app’s identity and saved preferences.
-        CURRENT_PROJECT_VERSION: 2
+        CURRENT_PROJECT_VERSION: 4
         PRODUCT_BUNDLE_IDENTIFIER: com.leyanlo.churn.direct
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIRECT"
         SWIFT_OBJC_BRIDGING_HEADER: Direct/Direct.h

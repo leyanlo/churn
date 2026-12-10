@@ -41,7 +41,11 @@ The foreground app advertises a Classic audio receiver over Bonjour. It accepts 
 
 ### Standalone release notes
 
-Use this build for private development only. The preparation script pins [Shairplay](https://github.com/juhovh/shairplay/tree/096b61ad14c90169f438e690d096e3fcf87e504e) and the app bundles its Classic interoperability resource. Review distribution rights and Apple requirements before considering TestFlight or the App Store.
+Keep this build private pending distribution review. The app bundles `airport.key` from [Shairplay](https://github.com/juhovh/shairplay/tree/096b61ad14c90169f438e690d096e3fcf87e504e). Its [license list](https://github.com/juhovh/shairplay/blob/096b61ad14c90169f438e690d096e3fcf87e504e/LICENSE) does not identify rights for that file. The key-free experiment accepted an unencrypted software sender, but the tested iPhone stopped before audio setup. Resolve receiver licensing and confirm the distribution terms for statically linked projectM before uploading to TestFlight.
+
+The standalone app uses preferences for the local receiver ID, shuffle and Now Playing. These preferences are declared in [PrivacyInfo.xcprivacy](PrivacyInfo.xcprivacy). Audio and artwork stay in memory on the local network. The app has no analytics or account service.
+
+`prepare-direct.sh` assembles the bundled notices from the renderer checkout and [additional notices](Notices). The GLM text comes from the [0.9.9.0 manual](https://github.com/g-truc/glm/blob/0.9.9.0/manual.md#section0) and the ETC1 license from [Apache](https://www.apache.org/licenses/LICENSE-2.0.txt). Regenerate the project after changing these inputs. For a local Release archive, select the Churn scheme and a generic tvOS device, then choose Product → Archive. Check that the app contains `PrivacyInfo.xcprivacy`, `ThirdPartyNotices.txt` and the presets, and excludes `Bridge.plist`.
 
 ### Check the standalone receiver in the simulator
 
