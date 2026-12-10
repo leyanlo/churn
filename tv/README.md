@@ -16,6 +16,14 @@ The TV app uses projectM 4.1.8 and 51 original MilkDrop presets. Shuffle starts 
 
 After 40 seconds, Churn starts a two-second blend on the next strong bass attack. It measures bass energy from the same audio blocks that drive the visualizer. If there’s no clear beat within three seconds, it starts the blend anyway. The idle preview rotates every 40 seconds.
 
+## Add 100 community presets
+
+For a private build, run `./prepare-presets.sh` from `tv/`, then rebuild in Xcode. The 100 additions join the original 51 in the same shuffle cycle, giving you about 100 minutes of visuals before the next cycle. They include fractals, particle trails, rotating wireframes and tunnels.
+
+The script fetches a pinned revision of projectM’s [Cream of the Crop](https://github.com/projectM-visualizer/presets-cream-of-the-crop/tree/0180df21f5e0bd39b9060cc5de420ed2f1f9e509) collection, curated by ISOSCELES. It copies the [selected presets](community-presets.txt) with their original filenames and credits into `Presets/Community/`. The app works offline after installation. Most authors didn’t specify a license, so the downloaded files stay out of Git. See the [collection’s license notes](https://github.com/projectM-visualizer/presets-cream-of-the-crop/blob/0180df21f5e0bd39b9060cc5de420ed2f1f9e509/LICENSE.md) before redistributing them.
+
+Keep your own presets directly in `Presets/`. To return to the original collection, move `Presets/Community/` outside `Presets/` and rebuild.
+
 ## Build Churn without a server
 
 On an Apple Silicon Mac with Xcode, the tvOS SDK, XcodeGen, Git and CMake 3.31, run these commands from `tv/`.

@@ -44,7 +44,8 @@ final class Screen: UIViewController, GLKViewDelegate {
     private var playing = false
     private var connected = false
     private var hideNotice: Timer?
-    private let presets = (Bundle.main.urls(forResourcesWithExtension: "milk", subdirectory: "Presets") ?? [])
+    private let presets = ["Presets", "Presets/Community"]
+        .flatMap { Bundle.main.urls(forResourcesWithExtension: "milk", subdirectory: $0) ?? [] }
         .sorted { $0.lastPathComponent < $1.lastPathComponent }
     private let status = UILabel()
     private let detail = UILabel()
@@ -81,6 +82,7 @@ final class Screen: UIViewController, GLKViewDelegate {
         nowPlaying.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(nowPlaying)
         notice.font = .systemFont(ofSize: 30, weight: .medium)
+        notice.numberOfLines = 2
         notice.translatesAutoresizingMaskIntoConstraints = false
         notice.layer.shadowOpacity = 1
         notice.layer.shadowRadius = 8
@@ -96,6 +98,7 @@ final class Screen: UIViewController, GLKViewDelegate {
             panel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
             panel.widthAnchor.constraint(lessThanOrEqualTo: safe.widthAnchor, multiplier: 0.78),
             notice.leadingAnchor.constraint(equalTo: panel.leadingAnchor),
+            notice.trailingAnchor.constraint(lessThanOrEqualTo: safe.trailingAnchor, constant: -32),
             notice.topAnchor.constraint(equalTo: safe.topAnchor, constant: 16),
             nowPlaying.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             nowPlaying.trailingAnchor.constraint(equalTo: view.trailingAnchor),
