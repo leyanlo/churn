@@ -6,8 +6,10 @@ import Security
 struct Track: Decodable, Equatable {
     let title: String?
     let artist: String?
+    #if !DIRECT
+    // The legacy bridge sends progress-only messages and an empty object to clear the track.
     let elapsed: Double?
-    let duration: Double?
+    #endif
 }
 
 #if !DIRECT
@@ -153,7 +155,9 @@ final class Bridge {
                         guard let track = try? JSONDecoder().decode(Track.self, from: payload) else {
                             fail(); return
                         }
-                        notify { $0.onTrack(track) }
+                        if track.title != nil || track.artist != nil || track.elapsed == nil {
+                            notify { $0.onTrack(track) }
+                        }
                         next()
                     }
                 }

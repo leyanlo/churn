@@ -255,7 +255,7 @@ final class Screen: UIViewController, GLKViewDelegate {
         if live != playing {
             playing = live
             rotation.restart(at: display.timestamp)
-            if !live { detector = BeatDetector() }
+            if live { nowPlaying.reveal() } else { detector = BeatDetector() }
             showStatus()
         }
         if rotation.shouldAdvance(at: display.timestamp, playing: live, beat: beat) {

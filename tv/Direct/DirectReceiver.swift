@@ -17,7 +17,6 @@ final class DirectReceiver {
     private var expiry: DispatchSourceTimer?
     private var generation = 0
     private var volume: Float = -15
-    private var lastProgress: (time: TimeInterval, track: Track)?
     private let diagnostics = CommandLine.arguments.contains("--audio-diagnostics")
 
     func start() throws {
@@ -32,7 +31,7 @@ final class DirectReceiver {
         let id = identity.address.map { String(format: "%02X", $0) }.joined()
         let fields = ["txtvers":"1", "ch":"2", "cn":"0,1", "et":"0,1", "sv":"false",
                       "da":"true", "sr":"44100", "ss":"16", "pw":"false", "vn":"3",
-                      "tp":"UDP", "md":"0,1,2", "vs":"105.1", "sm":"false", "ek":"1"]
+                      "tp":"UDP", "md":"0,1", "vs":"105.1", "sm":"false", "ek":"1"]
         server.service = NWListener.Service(name: id + "@Churn", type: "_raop._tcp",
                                             txtRecord: NWTXTRecord(fields))
         server.serviceRegistrationUpdateHandler = { [weak self, weak server] update in
@@ -93,12 +92,11 @@ final class DirectReceiver {
         connection = nil
         stream = nil
         decoder = nil
-        lastProgress = nil
         input.removeAll()
         expiry?.cancel()
         expiry = nil
         playback.stop()
-        notify { $0.onTrack(Track(title: nil, artist: nil, elapsed: nil, duration: nil)) }
+        notify { $0.onTrack(Track(title: nil, artist: nil)) }
     }
 
     func render(at target: TimeInterval, feed: (Data) -> Void) -> Bool {
@@ -193,15 +191,7 @@ final class DirectReceiver {
             notify { $0.onArtwork(body) }
         case "application/x-dmap-tagged":
             guard let item = Track.metadata(body) else { return }
-            let pending = lastProgress
-            lastProgress = nil
-            notify { receiver in
-                receiver.onTrack(item)
-                if let pending, ProcessInfo.processInfo.systemUptime - pending.time < 1,
-                   abs((pending.track.duration ?? 0) - (item.duration ?? pending.track.duration ?? 0)) < 1 {
-                    receiver.onTrack(pending.track)
-                }
-            }
+            notify { $0.onTrack(item) }
         case "text/parameters":
             guard body.count < 16384 else { return }
             for line in String(decoding: body, as: UTF8.self).split(whereSeparator: \.isNewline) {
@@ -211,9 +201,6 @@ final class DirectReceiver {
                 if fields[0] == "volume", let db = Float(value), db.isFinite {
                     volume = min(db, 0)
                     playback.setVolume(volume)
-                } else if fields[0] == "progress", let progress = Track.progress(value) {
-                    lastProgress = (ProcessInfo.processInfo.systemUptime, progress)
-                    notify { $0.onTrack(progress) }
                 }
             }
         default: break

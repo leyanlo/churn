@@ -2,7 +2,7 @@
 
 Open **Churn** on Apple TV, allow local network access and choose **Churn** in the iPhone’s AirPlay audio picker. Both devices need to be on the same trusted network. Anyone on that network can play to Churn without a code while the app is open. Control playback and volume from the phone. The destination disappears when you leave the app.
 
-Now Playing fades in at the start of each track and fades out after eight seconds. The title, artist, album art, progress bar and times depend on what the sender supplies.
+Now Playing fades in at the start of each track and fades out after eight seconds. It shows the album art, title and artist when the sender provides them.
 
 | Apple TV remote | Action |
 | --- | --- |
@@ -65,7 +65,7 @@ Keep `.build/private` and `.build/Bridge.plist` private. Setup reuses the existi
 
 ## How the original bridge works
 
-The app pins the bridge certificate and authenticates over TLS on TCP 15682. A single connected client starts a temporary Shairport Sync Classic container with password-free AirPlay. Track information travels over a private named pipe to the bridge, then over the same authenticated TLS connection as the audio. The bridge forwards artwork up to 2 MiB and converts AirPlay timestamps into seconds. The TV decodes a thumbnail in memory and advances the progress bar during playback. Update the app and receiver together when moving to the CHN4 protocol. The TV sends a heartbeat every three seconds. The bridge releases a lost connection after 12 seconds without a heartbeat.
+The app pins the bridge certificate and authenticates over TLS on TCP 15682. A single connected client starts a temporary Shairport Sync Classic container with password-free AirPlay. Track information travels over a private named pipe to the bridge, then over the same authenticated TLS connection as the audio. The bridge forwards artwork up to 2 MiB. The TV decodes a thumbnail in memory. Update the app and receiver together when moving to the CHN4 protocol. The TV sends a heartbeat every three seconds. The bridge releases a lost connection after 12 seconds without a heartbeat.
 
 The server requires LAN multicast discovery, TCP 15681 and the negotiated UDP audio and timing ports. It pipes uncompressed stereo audio to the app in 20 ms blocks without recording it. A short playback buffer absorbs network jitter. The app feeds projectM from the same samples according to the local audio player clock. Multiroom synchronization and AirPlay 2 are outside this prototype.
 
